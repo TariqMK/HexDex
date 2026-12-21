@@ -360,12 +360,13 @@ HexDex/
 ├── launch.py               # Desktop window launcher
 ├── app.py                  # Backend: file parsing, data downloads, local storage
 ├── app_log.py              # Log file (HexDex.log) and View Logs
+├── https_client.py         # Downloads, with certificates checked by the operating system
 ├── item_names.py           # Held item names for each generation
 ├── update_check.py         # Check for updates
 ├── requirements.txt        # Runtime dependencies
 ├── templates/
 │   └── index.html          # Application interface
-├── tests/                  # Parser, held item, update check and log file tests
+├── tests/                  # Parser, held item, update check, HTTPS and log file tests
 ├── scripts/
 │   └── check_e2e.py        # End-to-end check of a running HexDex
 ├── .github/

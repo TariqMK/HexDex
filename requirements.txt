@@ -1,5 +1,6 @@
 flask
 requests
+truststore>=0.10
 pywebview[qt]
 # PyQt6 and PyQt6-WebEngine must share a minor version: Qt WebEngine uses
 # private Qt APIs, so mixing them fails to load on Windows. Raise all three

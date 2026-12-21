@@ -8,6 +8,7 @@ import logging
 from collections import deque
 from urllib.parse import urlparse
 import requests
+import https_client
 from flask import Flask, jsonify, request, render_template
 from item_names import GEN2_ITEM_NAMES, GEN3_ITEM_NAMES, GEN4_ITEM_NAMES
 
@@ -104,13 +105,15 @@ def fetch_with_progress(url, **kwargs):
     started = time.monotonic()
     scan_progress(f'Fetching {label}', request_started=started)
     try:
-        response = requests.get(url, **kwargs)
+        response = https_client.get(url, **kwargs)
         response.raise_for_status()
     except requests.RequestException as error:
         status = getattr(getattr(error, 'response', None), 'status_code', None)
-        net_log.warning('GET %s %s failed after %.1f s: %s', host, path,
-                        time.monotonic() - started, status or type(error).__name__)
-        scan_progress(f'{label}: {type(error).__name__}; continuing without this download', request_started=None)
+        bad_certificate = https_client.is_certificate_error(error)
+        net_log.warning('GET %s %s failed after %.1f s: %s', host, path, time.monotonic() - started,
+                        f'certificate refused ({error})' if bad_certificate else status or type(error).__name__)
+        reason = f'{https_client.CERTIFICATE_MESSAGE} Continuing' if bad_certificate else f'{type(error).__name__}; continuing'
+        scan_progress(f'{label}: {reason} without this download', request_started=None)
         raise
     elapsed = time.monotonic() - started
     net_log.info('GET %s %s %s in %.1f s', host, path, response.status_code, elapsed)

@@ -6,6 +6,8 @@ import re
 
 import requests
 
+import https_client
+
 # ── Values to fill in by hand ──────────────────────────────────────────────
 OWNER = "TariqMK"
 REPO = "HexDex"
@@ -63,12 +65,14 @@ def build_result(current, release):
             "detail": f"{current_text} is the latest release."}
 
 
-def fetch_latest_release(current, get=requests.get):
+def fetch_latest_release(current, get=https_client.get):
     """Ask GitHub for the latest published release. Raises UpdateCheckError with a user message."""
     headers = {"User-Agent": f"{APP_NAME}/{current}", "Accept": "application/vnd.github+json"}
     try:
         response = get(LATEST_URL, headers=headers, timeout=TIMEOUT_SECONDS)
     except requests.RequestException as error:
+        if https_client.is_certificate_error(error):
+            raise UpdateCheckError(https_client.CERTIFICATE_MESSAGE) from None
         reason = type(error).__name__
         if isinstance(error, requests.Timeout):
             reason = "the request timed out"
